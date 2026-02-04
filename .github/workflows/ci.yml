@@ -181,6 +181,7 @@ jobs:
         include:
           - {mpi: mpich, rust: beta}
           - {mpi: openmpi, rust: stable}
+          - {mpi: serial, rust: stable}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
