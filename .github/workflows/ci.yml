@@ -174,13 +174,15 @@ jobs:
 
   apt:
     name: apt
-    runs-on: ubuntu-22.04
+    runs-on: ${{matrix.os}}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {mpi: mpich, rust: beta}
-          - {mpi: openmpi, rust: stable}
+          - {os: ubuntu-22.04, mpi: mpich, rust: beta}
+          - {os: ubuntu-22.04, mpi: openmpi, rust: stable}
+          - {os: ubuntu-22.04, mpi: serial, rust: stable}
+          - {os: ubuntu-24.04, mpi: serial, rust: stable}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -193,7 +195,7 @@ jobs:
           [ "${{matrix.mpi}}" == "mpich" ] && PACKAGES="libhdf5-mpich-dev mpich"
           [ "${{matrix.mpi}}" == "openmpi" ] && PACKAGES="libhdf5-openmpi-dev openmpi-bin"
           [ "${{matrix.mpi}}" == "serial" ] && PACKAGES="libhdf5-dev"
-          sudo apt-get install $PACKAGES
+          sudo apt-get update && sudo apt-get install -y $PACKAGES
       - name: Build and test all crates
         run: |
           [ "${{matrix.mpi}}" != "serial" ] && FEATURES=mpio
